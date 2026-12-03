@@ -8,8 +8,9 @@ public class RunTests {
 
         loginTest.openBrowser();
         loginTest.invalidLogin();
-        loginTest.validLogin();        // ends logged in on the Dashboard
-        employeeTest.addEmployee();    // continues from there
+        loginTest.validLogin();
+        employeeTest.addEmployee();
+        employeeTest.searchEmployee();
         loginTest.closeBrowser();
     }
 }

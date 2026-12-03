@@ -34,6 +34,10 @@ public class PageHelper {
         waitForElement(locator).click();
     }
 
+    public void clickByText(String tag, String text) {
+        clickOn(By.xpath("//" + tag + "[normalize-space()='" + text + "']"));
+    }
+
     public String getText(By locator) {
         return waitForElement(locator).getText();
     }
@@ -43,6 +47,14 @@ public class PageHelper {
             System.out.println("PASS: " + testName);
         } else {
             System.out.println("FAIL: " + testName + " | expected: " + expected + " | actual: " + actual);
+        }
+    }
+
+    public void checkContains(String testName, String actualText, String expectedPart) {
+        if (actualText.contains(expectedPart)) {
+            System.out.println("PASS: " + testName);
+        } else {
+            System.out.println("FAIL: " + testName + " | expected to contain: " + expectedPart + " | actual: " + actualText);
         }
     }
 
