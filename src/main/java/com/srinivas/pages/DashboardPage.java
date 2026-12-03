@@ -6,6 +6,8 @@ import org.openqa.selenium.By;
 public class DashboardPage extends PageHelper {
 
     By header = By.xpath("//h6[contains(@class,'oxd-topbar-header-breadcrumb-module')]");
+    By userDropdown = By.cssSelector("span.oxd-userdropdown-tab");
+    By logoutLink = By.xpath("//a[normalize-space()='Logout']");
 
     public String getHeader() {
         return getText(header);
@@ -18,5 +20,10 @@ public class DashboardPage extends PageHelper {
 
     public void openPim() {
         openMenu("PIM");
+    }
+
+    public void logout() {
+        clickOn(userDropdown);
+        clickOn(logoutLink);
     }
 }

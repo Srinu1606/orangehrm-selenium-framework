@@ -33,11 +33,11 @@ public class LeavePage extends PageHelper {
     }
 
     public boolean hasLeaveBalance() {
-        wait.until(ExpectedConditions.or(
+        getWait().until(ExpectedConditions.or(
                 ExpectedConditions.visibilityOfElementLocated(leaveTypeDropdown),
                 ExpectedConditions.visibilityOfElementLocated(noBalanceText)
         ));
-        return !driver.findElements(leaveTypeDropdown).isEmpty();
+        return !getDriver().findElements(leaveTypeDropdown).isEmpty();
     }
 
     public String getLoggedInUserName() {
@@ -68,7 +68,7 @@ public class LeavePage extends PageHelper {
         clickOn(applyButton);
 
         try {
-            new WebDriverWait(driver, Duration.ofSeconds(3))
+            new WebDriverWait(getDriver(), Duration.ofSeconds(3))
                     .until(ExpectedConditions.elementToBeClickable(confirmButton))
                     .click();
         } catch (TimeoutException ignored) {
@@ -83,10 +83,10 @@ public class LeavePage extends PageHelper {
     private void selectEmployeeSuggestion(String fullName) {
         String normalizedTarget = fullName.replaceAll("\\s+", " ").trim().toLowerCase();
         By optionsLocator = By.xpath("//div[@role='listbox']//div[@role='option']");
-        wait.until(d -> d.findElements(optionsLocator).stream()
+        getWait().until(d -> d.findElements(optionsLocator).stream()
                 .anyMatch(el -> !el.getText().contains("Searching") && !el.getText().trim().isEmpty()));
 
-        List<WebElement> options = driver.findElements(optionsLocator);
+        List<WebElement> options = getDriver().findElements(optionsLocator);
         WebElement match = options.stream()
                 .filter(el -> el.getText().replaceAll("\\s+", " ").trim().toLowerCase().contains(normalizedTarget))
                 .findFirst()
@@ -96,8 +96,8 @@ public class LeavePage extends PageHelper {
 
     private String selectDropdownOption(String preferredText) {
         By optionsLocator = By.xpath("//div[@role='option']");
-        wait.until(d -> d.findElements(optionsLocator).size() > 1);
-        List<WebElement> options = driver.findElements(optionsLocator);
+        getWait().until(d -> d.findElements(optionsLocator).size() > 1);
+        List<WebElement> options = getDriver().findElements(optionsLocator);
 
         WebElement chosen = null;
         if (preferredText != null) {

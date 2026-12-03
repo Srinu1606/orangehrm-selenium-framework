@@ -19,4 +19,8 @@ public class LoginPage extends PageHelper {
     public String getErrorMessage() {
         return getText(errorMessage);
     }
+
+    public boolean isLoginPageDisplayed() {
+        return isElementDisplayed(loginButton);
+    }
 }
