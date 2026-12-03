@@ -3,11 +3,13 @@ package com.srinivas.tests;
 public class RunTests {
 
     public static void main(String[] args) {
-        LoginTest test = new LoginTest();
+        LoginTest loginTest = new LoginTest();
+        EmployeeTest employeeTest = new EmployeeTest();
 
-        test.openBrowser();
-        test.invalidLogin();
-        test.validLogin();
-        test.closeBrowser();
+        loginTest.openBrowser();
+        loginTest.invalidLogin();
+        loginTest.validLogin();        // ends logged in on the Dashboard
+        employeeTest.addEmployee();    // continues from there
+        loginTest.closeBrowser();
     }
 }
