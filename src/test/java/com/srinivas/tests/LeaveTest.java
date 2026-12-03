@@ -14,7 +14,7 @@ public class LeaveTest extends TestSetup {
     DashboardPage dashboardPage = new DashboardPage();
     LeavePage leavePage = new LeavePage();
 
-    String leaveType = "CAN - Personal";   // confirm this name in the dropdown
+    String leaveType = "CAN - Bereavement";   // confirm this name in the dropdown
 
     @Test(groups = "regression")
     public void applyLeave() {
