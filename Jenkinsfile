@@ -16,8 +16,9 @@ pipeline {
         stage('Test') {
             steps {
                 script {
+                    def browser = params.BROWSER ?: 'edge'
                     def groupArg = params.GROUPS?.trim() ? "-Dgroups=${params.GROUPS.trim()}" : ""
-                    sh "mvn clean test -Dbrowser=${params.BROWSER} -Dheadless=true ${groupArg}"
+                    sh "mvn clean test -Dbrowser=${browser} -Dheadless=true ${groupArg}"
                 }
             }
         }
