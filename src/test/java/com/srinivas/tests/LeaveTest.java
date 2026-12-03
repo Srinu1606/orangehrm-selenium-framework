@@ -1,21 +1,24 @@
 package com.srinivas.tests;
 
-import com.srinivas.base.PageHelper;
 import com.srinivas.pages.DashboardPage;
 import com.srinivas.pages.LeavePage;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-public class LeaveTest extends PageHelper {
+public class LeaveTest extends TestSetup {
 
     DashboardPage dashboardPage = new DashboardPage();
     LeavePage leavePage = new LeavePage();
 
     String leaveType = "CAN - Personal";   // confirm this name in the dropdown
 
+    @Test(groups = "regression")
     public void applyLeave() {
+        loginAsAdmin();
         String date = nextWorkingDay().format(DateTimeFormatter.ofPattern("yyyy-dd-MM"));
 
         dashboardPage.openMenu("Leave");
@@ -26,11 +29,10 @@ public class LeaveTest extends PageHelper {
         leavePage.enterComment("Automation test leave");
         leavePage.clickApply();
 
-        checkContains("Apply leave shows success message",
-                leavePage.getToastMessage(), "Success");
+        Assert.assertTrue(leavePage.getToastMessage().contains("Success"),
+                "Leave was not applied successfully");
     }
 
-    // a random weekday in the future, so repeated runs do not overlap
     private LocalDate nextWorkingDay() {
         LocalDate day = LocalDate.now().plusDays(30 + System.currentTimeMillis() % 200);
         while (day.getDayOfWeek() == DayOfWeek.SATURDAY || day.getDayOfWeek() == DayOfWeek.SUNDAY) {

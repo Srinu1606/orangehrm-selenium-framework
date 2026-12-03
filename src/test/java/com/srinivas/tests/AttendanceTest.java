@@ -1,33 +1,35 @@
 package com.srinivas.tests;
 
-import com.srinivas.base.PageHelper;
 import com.srinivas.pages.AttendancePage;
 import com.srinivas.pages.DashboardPage;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
-public class AttendanceTest extends PageHelper {
+public class AttendanceTest extends TestSetup {
 
     DashboardPage dashboardPage = new DashboardPage();
     AttendancePage attendancePage = new AttendancePage();
 
+    @Test(groups = "regression")
     public void punchInAndOut() {
+        loginAsAdmin();
         dashboardPage.openMenu("Time");
         attendancePage.openPunchInOut();
 
         attendancePage.punchIn("Automation punch in");
-        checkEqual("After punch in the page shows Punch Out",
-                attendancePage.getPunchOutTitle(), "Punch Out");
+        Assert.assertEquals(attendancePage.getPunchOutTitle(), "Punch Out");
 
         attendancePage.punchOut("Automation punch out");
-        checkEqual("After punch out the page shows Punch In",
-                attendancePage.getPunchInTitle(), "Punch In");
+        Assert.assertEquals(attendancePage.getPunchInTitle(), "Punch In");
     }
 
+    @Test(groups = "regression")
     public void viewMyRecords() {
+        loginAsAdmin();
         dashboardPage.openMenu("Time");
         attendancePage.openMyRecords();
         attendancePage.clickView();
 
-        checkContains("My Records page opens",
-                attendancePage.getRecordsTitle(), "Attendance Records");
+        Assert.assertTrue(attendancePage.getRecordsTitle().contains("Attendance Records"));
     }
 }

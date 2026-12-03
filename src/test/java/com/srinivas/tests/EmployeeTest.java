@@ -1,11 +1,12 @@
 package com.srinivas.tests;
 
-import com.srinivas.base.PageHelper;
 import com.srinivas.pages.AddEmployeePage;
 import com.srinivas.pages.DashboardPage;
 import com.srinivas.pages.PimPage;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
-public class EmployeeTest extends PageHelper {
+public class EmployeeTest extends TestSetup {
 
     DashboardPage dashboardPage = new DashboardPage();
     AddEmployeePage addEmployeePage = new AddEmployeePage();
@@ -13,7 +14,9 @@ public class EmployeeTest extends PageHelper {
 
     String lastAddedName;
 
+    @Test(groups = "smoke")
     public void addEmployee() {
+        loginAsAdmin();
         lastAddedName = "Test" + System.currentTimeMillis() % 10000;
 
         dashboardPage.openPim();
@@ -21,15 +24,17 @@ public class EmployeeTest extends PageHelper {
         addEmployeePage.enterName(lastAddedName, "Automation");
         addEmployeePage.save();
 
-        checkEqual("Add employee opens Personal Details",
-                addEmployeePage.getPersonalDetailsHeader(), "Personal Details");
+        Assert.assertEquals(addEmployeePage.getPersonalDetailsHeader(), "Personal Details");
     }
 
+    @Test(groups = "regression", dependsOnMethods = "addEmployee")
     public void searchEmployee() {
+        loginAsAdmin();
+
         dashboardPage.openPim();
         pimPage.searchEmployee(lastAddedName);
 
-        checkContains("Search finds the new employee",
-                pimPage.getFirstRowText(), lastAddedName);
+        Assert.assertTrue(pimPage.getFirstRowText().contains(lastAddedName),
+                "New employee not found in search results");
     }
 }
