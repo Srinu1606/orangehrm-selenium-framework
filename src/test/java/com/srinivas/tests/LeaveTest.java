@@ -8,21 +8,33 @@ import org.testng.annotations.Test;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class LeaveTest extends TestSetup {
 
     DashboardPage dashboardPage = new DashboardPage();
     LeavePage leavePage = new LeavePage();
 
-    String leaveType = "CAN - Bereavement";   // confirm this name in the dropdown
+    String leaveType = "CAN - Bereavement";
 
     @Test(groups = "regression")
     public void applyLeave() {
         loginAsAdmin();
-        String date = nextWorkingDay().format(DateTimeFormatter.ofPattern("yyyy-dd-MM"));
 
         dashboardPage.openMenu("Leave");
         leavePage.openApplyTab();
+
+        if (!leavePage.hasLeaveBalance()) {
+            String currentUser = leavePage.getLoggedInUserName();
+            leaveType = leavePage.addEntitlementForUser(currentUser, leaveType, "10");
+            leavePage.openApplyTab();
+        }
+
+        String datePattern = leavePage.getDateFormatPattern("From Date");
+        String date = nextWorkingDayInCurrentYear().format(DateTimeFormatter.ofPattern(datePattern));
+
         leavePage.selectLeaveType(leaveType);
         leavePage.enterDate("From Date", date);
         leavePage.enterDate("To Date", date);
@@ -33,11 +45,22 @@ public class LeaveTest extends TestSetup {
                 "Leave was not applied successfully");
     }
 
-    private LocalDate nextWorkingDay() {
-        LocalDate day = LocalDate.now().plusDays(30 + System.currentTimeMillis() % 200);
-        while (day.getDayOfWeek() == DayOfWeek.SATURDAY || day.getDayOfWeek() == DayOfWeek.SUNDAY) {
-            day = day.plusDays(1);
+    private LocalDate nextWorkingDayInCurrentYear() {
+        LocalDate start = LocalDate.now().plusDays(1);
+        LocalDate yearEnd = LocalDate.of(start.getYear(), 12, 31);
+        List<LocalDate> workingDays = new ArrayList<>();
+        for (LocalDate d = start; !d.isAfter(yearEnd); d = d.plusDays(1)) {
+            if (d.getDayOfWeek() != DayOfWeek.SATURDAY && d.getDayOfWeek() != DayOfWeek.SUNDAY) {
+                workingDays.add(d);
+            }
         }
-        return day;
+        if (workingDays.isEmpty()) {
+            LocalDate fallback = start;
+            while (fallback.getDayOfWeek() == DayOfWeek.SATURDAY || fallback.getDayOfWeek() == DayOfWeek.SUNDAY) {
+                fallback = fallback.plusDays(1);
+            }
+            return fallback;
+        }
+        return workingDays.get(ThreadLocalRandom.current().nextInt(workingDays.size()));
     }
 }
