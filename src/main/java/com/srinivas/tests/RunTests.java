@@ -6,6 +6,7 @@ public class RunTests {
         LoginTest loginTest = new LoginTest();
         EmployeeTest employeeTest = new EmployeeTest();
         LeaveTest leaveTest = new LeaveTest();
+        AttendanceTest attendanceTest = new AttendanceTest();
 
         loginTest.openBrowser();
         loginTest.invalidLogin();
@@ -13,6 +14,8 @@ public class RunTests {
         employeeTest.addEmployee();
         employeeTest.searchEmployee();
         leaveTest.applyLeave();
+        attendanceTest.punchInAndOut();
+        attendanceTest.viewMyRecords();
         loginTest.closeBrowser();
     }
 }
