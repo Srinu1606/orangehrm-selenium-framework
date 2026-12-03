@@ -3,7 +3,7 @@ pipeline {
 
     parameters {
         choice(name: 'BROWSER', choices: ['edge', 'chrome'], description: 'Target browser')
-        string(name: 'GROUPS', defaultValue: '', description: 'Optional TestNG groups (e.g. smoke, regression)')
+        string(name: 'GROUPS', defaultValue: '', description: 'Optional TestNG groups (e.g. smoke, regression, api)')
     }
 
     stages {
