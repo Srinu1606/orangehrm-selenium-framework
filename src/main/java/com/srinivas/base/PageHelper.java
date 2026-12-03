@@ -1,6 +1,7 @@
 package com.srinivas.base;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.edge.EdgeDriver;
@@ -28,6 +29,12 @@ public class PageHelper {
 
     public void typeText(By locator, String text) {
         waitForElement(locator).sendKeys(text);
+    }
+
+    public void clearAndType(By locator, String text) {
+        WebElement element = waitForElement(locator);
+        element.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.DELETE);
+        element.sendKeys(text);
     }
 
     public void clickOn(By locator) {
