@@ -1,6 +1,7 @@
 package com.srinivas.base;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
@@ -34,13 +35,15 @@ public class PageHelper {
         driver.get(url);
     }
 
-    /** Retries a DOM action when an SPA re-render invalidates the element reference. */
-    private <T> T retryOnStale(Supplier<T> action) {
-        for (int attempt = 0; attempt < 3; attempt++) {
+    private static final By FORM_LOADER = By.cssSelector(".oxd-form-loader");
+
+    /** Retries a DOM action when an SPA re-render or loading overlay intercepts it. */
+    private <T> T retryOnTransient(Supplier<T> action) {
+        for (int attempt = 0; attempt < 5; attempt++) {
             try {
                 return action.get();
-            } catch (StaleElementReferenceException e) {
-                if (attempt == 2) {
+            } catch (StaleElementReferenceException | ElementClickInterceptedException e) {
+                if (attempt == 4) {
                     throw e;
                 }
             }
@@ -48,19 +51,24 @@ public class PageHelper {
         return null;
     }
 
+    public void waitForLoader() {
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(FORM_LOADER));
+    }
+
     public WebElement waitForElement(By locator) {
+        waitForLoader();
         return wait.until(ExpectedConditions.elementToBeClickable(locator));
     }
 
     public void typeText(By locator, String text) {
-        retryOnStale(() -> {
+        retryOnTransient(() -> {
             waitForElement(locator).sendKeys(text);
             return null;
         });
     }
 
     public void clearAndType(By locator, String text) {
-        retryOnStale(() -> {
+        retryOnTransient(() -> {
             WebElement element = waitForElement(locator);
             element.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.DELETE);
             element.sendKeys(text);
@@ -69,7 +77,7 @@ public class PageHelper {
     }
 
     public void clickOn(By locator) {
-        retryOnStale(() -> {
+        retryOnTransient(() -> {
             waitForElement(locator).click();
             return null;
         });
@@ -80,7 +88,7 @@ public class PageHelper {
     }
 
     public String getText(By locator) {
-        return retryOnStale(() -> waitForElement(locator).getText());
+        return retryOnTransient(() -> waitForElement(locator).getText());
     }
 
     public void checkEqual(String testName, String actual, String expected) {
