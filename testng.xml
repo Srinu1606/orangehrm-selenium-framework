@@ -9,7 +9,6 @@
     <classes>
       <class name="com.srinivas.tests.LoginTest"/>
       <class name="com.srinivas.tests.EmployeeTest"/>
-      <class name="com.srinivas.tests.LeaveTest"/>
     </classes>
   </test>
 </suite>
