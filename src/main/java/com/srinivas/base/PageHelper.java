@@ -5,6 +5,7 @@ import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -17,8 +18,16 @@ public class PageHelper {
     public static String url = "https://opensource-demo.orangehrmlive.com";
 
     public void openBrowser() {
-        driver = new EdgeDriver();
-        driver.manage().window().maximize();
+        EdgeOptions options = new EdgeOptions();
+        boolean headless = Boolean.parseBoolean(System.getProperty("headless", "false"))
+                || System.getenv("JENKINS_URL") != null;
+        if (headless) {
+            options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--window-size=1920,1080");
+        }
+        driver = new EdgeDriver(options);
+        if (!headless) {
+            driver.manage().window().maximize();
+        }
         wait = new WebDriverWait(driver, Duration.ofSeconds(15));
         driver.get(url);
     }
