@@ -2,6 +2,7 @@ package com.srinivas.pages;
 
 import com.srinivas.base.PageHelper;
 import org.openqa.selenium.By;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class LeavePage extends PageHelper {
 
@@ -14,6 +15,8 @@ public class LeavePage extends PageHelper {
 
     public void openApplyTab() {
         clickOn(applyTab);
+        waitForElement(pageTitle);
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector(".oxd-form-loader")));
     }
 
     public void selectLeaveType(String leaveType) {

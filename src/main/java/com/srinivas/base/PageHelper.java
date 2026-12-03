@@ -2,6 +2,7 @@ package com.srinivas.base;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.edge.EdgeDriver;
@@ -10,6 +11,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.function.Supplier;
 
 public class PageHelper {
 
@@ -32,22 +34,45 @@ public class PageHelper {
         driver.get(url);
     }
 
+    /** Retries a DOM action when an SPA re-render invalidates the element reference. */
+    private <T> T retryOnStale(Supplier<T> action) {
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                return action.get();
+            } catch (StaleElementReferenceException e) {
+                if (attempt == 2) {
+                    throw e;
+                }
+            }
+        }
+        return null;
+    }
+
     public WebElement waitForElement(By locator) {
         return wait.until(ExpectedConditions.elementToBeClickable(locator));
     }
 
     public void typeText(By locator, String text) {
-        waitForElement(locator).sendKeys(text);
+        retryOnStale(() -> {
+            waitForElement(locator).sendKeys(text);
+            return null;
+        });
     }
 
     public void clearAndType(By locator, String text) {
-        WebElement element = waitForElement(locator);
-        element.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.DELETE);
-        element.sendKeys(text);
+        retryOnStale(() -> {
+            WebElement element = waitForElement(locator);
+            element.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.DELETE);
+            element.sendKeys(text);
+            return null;
+        });
     }
 
     public void clickOn(By locator) {
-        waitForElement(locator).click();
+        retryOnStale(() -> {
+            waitForElement(locator).click();
+            return null;
+        });
     }
 
     public void clickByText(String tag, String text) {
@@ -55,7 +80,7 @@ public class PageHelper {
     }
 
     public String getText(By locator) {
-        return waitForElement(locator).getText();
+        return retryOnStale(() -> waitForElement(locator).getText());
     }
 
     public void checkEqual(String testName, String actual, String expected) {
